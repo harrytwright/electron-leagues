@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { DatePicker, Input, Popover } from '@cloudflare/kumo'
 import { CalendarBlankIcon } from '@phosphor-icons/react/dist/csr/CalendarBlank'
-import { parseIsoDate, toIsoDate } from '@renderer/lib/iso-date'
+import { toIsoDate } from '@shared/iso-date'
+import { parseIsoDate } from '@renderer/lib/iso-date'
 import { IconButton } from '../IconButton'
 import type { Props } from './interface'
 

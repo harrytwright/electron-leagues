@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseIsoDate, toIsoDate } from '../iso-date'
+import { toIsoDate } from '@shared/iso-date'
+import { parseIsoDate } from '../iso-date'
 
 describe('iso-date', () => {
   test('reads a local calendar day and writes it back unchanged', () => {

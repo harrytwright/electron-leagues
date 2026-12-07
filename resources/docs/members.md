@@ -56,6 +56,8 @@ The MBD's league export can fill a season's roster the same way: see [Players fr
 
 **Export CSV…** writes the members on the list, in the order shown and without hidden records, to a file a spreadsheet opens wherever you choose to save it. Members under 18 are listed with their guardian's contact and never their own; a linked guardian's own contact is used while they are still on the list, and free text otherwise. Tick **Only members who accept marketing** for a mailing list that respects the opt-out: a linked guardian's contact then only appears when they have opted in themselves, and a junior with a link but no opted-in guardian is left blank rather than falling back to free text that was never checked for consent.
 
+The last two columns give each member's age and whether they are under 18 on a cut-off date, for youth entries and categories. Choose the start of the season, 1 September, or the start of the year, 1 January; the date is the most recent one, and it is written in the column headings so the file says which was used. Members with no date of birth are left blank in both. The cut-off only changes these two columns: whether a member's own contact or their guardian's is exported still depends on their age today.
+
 ## Privacy
 
 Member details stay in the leagues folder. The only copies the app makes are the ones you ask for: a CSV export saved where you choose, and a card sheet in a private temporary folder that is cleared when the app closes. Nothing about a member is sent to the app's diagnostics.

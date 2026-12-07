@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
+  ageCutOff,
   ageOn,
   applyAgeRules,
   deriveMemberships,
@@ -119,6 +120,14 @@ describe('ages', () => {
   test('counts a birthday that has not happened yet this year', () => {
     expect(ageOn('2008-09-19', on)).toBe(17)
     expect(ageOn('2008-09-18', on)).toBe(18)
+  })
+
+  test('the cut-off is the latest season or year start on or before the day', () => {
+    expect(ageCutOff('season', new Date(2026, 7, 31))).toEqual(new Date(2025, 8, 1))
+    expect(ageCutOff('season', new Date(2026, 8, 1))).toEqual(new Date(2026, 8, 1))
+    expect(ageCutOff('season', new Date(2026, 11, 7))).toEqual(new Date(2026, 8, 1))
+    expect(ageCutOff('year', new Date(2026, 11, 7))).toEqual(new Date(2026, 0, 1))
+    expect(ageCutOff('year', new Date(2026, 0, 1))).toEqual(new Date(2026, 0, 1))
   })
 
   test('a member without a date of birth is treated as an adult', () => {

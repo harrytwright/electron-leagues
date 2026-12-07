@@ -35,7 +35,7 @@ import { registerInvokeHandler, type InvokeListener, type IpcErrorReporter } fro
 import type { AppCommand } from '../shared/app-command'
 import type { AppUpdatePhase } from '../shared/app-update'
 import { helpRequested, helpTargetToSearch, type HelpTarget } from '../shared/help'
-import { membersFileSchema } from '../shared/members'
+import { ageCutOff, membersFileSchema } from '../shared/members'
 import { membersCsv } from '../shared/members-csv'
 import type { ImportFilesResult, InvokeName } from '../shared/ipc'
 import type { SeasonSyncRequest } from '../shared/season-create'
@@ -730,16 +730,18 @@ function registerIpc(): void {
       filters: [{ name: 'CSV', extensions: ['csv'] }]
     })
     if (result.canceled || !result.filePath) return null
+    const today = new Date()
     await writeFile(
       result.filePath,
       membersCsv(members, {
         nextId: master.value.nextId,
-        today: new Date(),
+        today,
+        ageCutOff: ageCutOff(options.ageBasis, today),
         members: master.value.members,
         marketingOnly: options.marketingOnly
       })
     )
-    capture('members_exported', { count: members.length })
+    capture('members_exported', { count: members.length, ageBasis: options.ageBasis })
     return { path: result.filePath, count: members.length }
   })
 }

@@ -212,6 +212,21 @@ export function isUnder18(member: Pick<Member, 'dob'>, on: Date): boolean {
   return member.dob !== undefined && ageOn(member.dob, on) < 18
 }
 
+export const AGE_BASES = ['season', 'year'] as const
+
+/** Youth status is fixed on a cut-off: the start of the bowling season or of the calendar year. */
+export type AgeBasis = (typeof AGE_BASES)[number]
+
+const JANUARY = 0
+const SEPTEMBER = 8
+
+/** The cut-off in force on a day: the latest 1 September or 1 January on or before it. */
+export function ageCutOff(basis: AgeBasis, on: Date): Date {
+  const year = on.getFullYear()
+  if (basis === 'year') return new Date(year, JANUARY, 1)
+  return new Date(on.getMonth() >= SEPTEMBER ? year : year - 1, SEPTEMBER, 1)
+}
+
 /**
  * Sync-created records arrive with a name and ids only; this is what the desk still has to
  * collect. A junior counts as having details once there is free-text guardian contact, or the
