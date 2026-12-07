@@ -7,3 +7,5 @@ tsconfig.*.json
 tools/oxlint/anti-slop
 .agents
 .claude
+CHANGELOG.md
+docs/superpowers/plans
