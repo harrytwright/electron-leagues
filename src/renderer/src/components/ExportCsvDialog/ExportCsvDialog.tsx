@@ -1,9 +1,23 @@
 import { useRef, useState } from 'react'
-import { Button, Checkbox, Dialog, Text, useKumoToastManager } from '@cloudflare/kumo'
+import { Button, Checkbox, Dialog, Radio, Text, useKumoToastManager } from '@cloudflare/kumo'
+import { AGE_BASES, ageCutOff, type AgeBasis } from '@shared/members'
 import { useDialogTask } from '@renderer/hooks/use-dialog-task'
 import { ipcErrorMessage } from '@renderer/lib/ipc-error'
 import { plural } from '@renderer/lib/plural'
 import { TaskDialog } from '../TaskDialog'
+
+const AGE_BASIS_LABELS: Record<AgeBasis, string> = {
+  season: 'Start of the season',
+  year: 'Start of the year'
+}
+
+function isAgeBasis(value: unknown): value is AgeBasis {
+  return AGE_BASES.some((basis) => basis === value)
+}
+
+function longDate(date: Date): string {
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+}
 
 export interface ExportCsvDialogProps {
   /** Member numbers in the order shown; the file follows the table. */
@@ -19,14 +33,19 @@ export function ExportCsvDialog({
   onOpenChange
 }: ExportCsvDialogProps): React.JSX.Element {
   const [marketingOnly, setMarketingOnly] = useState(false)
+  const [ageBasis, setAgeBasis] = useState<AgeBasis>('season')
   const [wasOpen, setWasOpen] = useState(open)
   const fieldRef = useRef<HTMLDivElement>(null)
   const task = useDialogTask({ open, onOpenChange, fieldRef })
   const { add } = useKumoToastManager()
+  const today = new Date()
 
   if (wasOpen !== open) {
     setWasOpen(open)
-    if (open) setMarketingOnly(false)
+    if (open) {
+      setMarketingOnly(false)
+      setAgeBasis('season')
+    }
   }
 
   const submit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
@@ -34,7 +53,7 @@ export function ExportCsvDialog({
     if (task.busy) return
     const ticket = task.begin()
     try {
-      const saved = await window.api.exportMembersCsv([...ids], { marketingOnly })
+      const saved = await window.api.exportMembersCsv([...ids], { marketingOnly, ageBasis })
       task.settle(ticket, { type: 'completed' })
       if (!task.isCurrent(ticket)) return
       if (saved) {
@@ -66,6 +85,23 @@ export function ExportCsvDialog({
             }}
           />
         </div>
+        <Radio.Group
+          value={ageBasis}
+          onValueChange={(value) => {
+            if (!isAgeBasis(value)) return
+            setAgeBasis(value)
+            if (task.error) task.edited()
+          }}
+        >
+          <Radio.Legend>Work out ages and under 18s on</Radio.Legend>
+          {AGE_BASES.map((basis) => (
+            <Radio.Item
+              key={basis}
+              value={basis}
+              label={`${AGE_BASIS_LABELS[basis]}, ${longDate(ageCutOff(basis, today))}`}
+            />
+          ))}
+        </Radio.Group>
         {task.error ? (
           <Text variant="error" role="alert">
             {task.error}

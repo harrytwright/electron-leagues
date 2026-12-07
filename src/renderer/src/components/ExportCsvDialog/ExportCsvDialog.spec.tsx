@@ -18,11 +18,16 @@ it('exports the listed members in order, with the marketing tick, and reports wh
   expect(screen.getByRole('dialog')).toHaveTextContent(
     'The 3 members on the list, in the order shown'
   )
+  expect(screen.getByRole('radio', { name: /^Start of the season, 1 September/ })).toBeChecked()
   await user.click(screen.getByRole('checkbox', { name: 'Only members who accept marketing' }))
+  await user.click(screen.getByRole('radio', { name: /^Start of the year, 1 January/ }))
   await user.click(screen.getByRole('button', { name: 'Choose where to save…' }))
 
   await waitFor(() =>
-    expect(api.exportMembersCsv).toHaveBeenCalledExactlyOnceWith([3, 1, 2], { marketingOnly: true })
+    expect(api.exportMembersCsv).toHaveBeenCalledExactlyOnceWith([3, 1, 2], {
+      marketingOnly: true,
+      ageBasis: 'year'
+    })
   )
   expect(
     await screen.findByText('Exported 1 member to /Users/desk/Documents/Members.csv')

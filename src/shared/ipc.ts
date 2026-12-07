@@ -12,7 +12,13 @@ import {
   type SyncPlan,
   type SyncSummary
 } from './imports'
-import { memberInputSchema, seasonFileSchema, type Member, type MembersSnapshot } from './members'
+import {
+  AGE_BASES,
+  memberInputSchema,
+  seasonFileSchema,
+  type Member,
+  type MembersSnapshot
+} from './members'
 import { memberGroupMergeRequestSchema } from './member-merge'
 import {
   leagueFolderSchema,
@@ -360,7 +366,10 @@ export const invokeDefinitions = {
   /** The given members in the given order; the renderer owns the filter and sort. */
   exportMembersCsv: {
     channel: 'members:export-csv',
-    args: z.tuple([z.array(memberIdSchema), z.object({ marketingOnly: z.boolean() })]),
+    args: z.tuple([
+      z.array(memberIdSchema),
+      z.object({ marketingOnly: z.boolean(), ageBasis: z.enum(AGE_BASES) })
+    ]),
     failureMessage: 'Invalid export request'
   }
 } as const satisfies Record<keyof InvokeOutputs, InvokeDefinition>
